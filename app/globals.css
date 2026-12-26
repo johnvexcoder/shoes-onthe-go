@@ -1,0 +1,2248 @@
+/* ==========================================================================
+   Shoes On The Go
+   1. Tokens          6. Stage            11. Study notes
+   2. Base            7. Display type     12. Footer
+   3. Utilities       8. Scenes           13. Dialog, 404
+   4. Controls        9. Rail & controls  14. Responsive
+   5. Navigation     10. Loader           15. Reduced motion
+   ========================================================================== */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+:root {
+  --ink: #050505;
+  --ink-raised: #0c0d0b;
+  --ink-overlay: #131411;
+  --paper: #f2f0e9;
+  --paper-2: #c6c9be;
+  --muted: #9da095;
+  --volt: #c0ff39;
+  --volt-hover: #d8ff85;
+  --line: rgb(242 240 233 / 0.13);
+  --line-strong: rgb(242 240 233 / 0.26);
+  --outline: #b9bbb1;
+
+  --display: var(--font-display), 'Arial Narrow', sans-serif;
+  --text: var(--font-text), system-ui, sans-serif;
+
+  --size-label: 0.6875rem; /* 11px: tracked uppercase labels, the smallest text */
+  --size-small: 0.8125rem; /* 13px */
+  --size-body: 0.9375rem; /* 15px */
+  --size-lead: clamp(0.9375rem, 0.86rem + 0.3vw, 1.125rem);
+  --track-label: 0.14em;
+
+  --gutter: max(1.25rem, 4.4vw);
+  --nav-height: 104px;
+  --target: 40px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target: 44px;
+  }
+}
+
+/* 2. Base & browser surfaces ---------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+  color-scheme: dark;
+  scrollbar-color: #3a3c35 var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--text);
+  font-size: var(--size-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--volt);
+  accent-color: var(--volt);
+}
+
+::selection {
+  background: var(--volt);
+  color: #000;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.3em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--volt);
+  outline-offset: 4px;
+}
+
+/* 3. Utilities -------------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.label {
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.volt {
+  color: var(--volt);
+}
+
+.outlined {
+  -webkit-text-stroke: 1px var(--outline);
+  color: transparent;
+}
+
+.lead {
+  font-size: var(--size-lead);
+  line-height: 1.6;
+  color: var(--paper-2);
+}
+
+.icon {
+  flex-shrink: 0;
+  vertical-align: -0.14em;
+  overflow: visible;
+}
+
+/* 4. Controls ------------------------------------------------------------- */
+.primary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  background: var(--volt);
+  color: #050505;
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.25s,
+    transform 0.4s var(--ease-out);
+}
+
+.primary-cta .icon {
+  font-size: 1rem;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.primary-cta:hover:not(:disabled) {
+  background: var(--volt-hover);
+}
+
+.primary-cta:hover:not(:disabled) .icon {
+  transform: translate(2px, -2px);
+}
+
+.primary-cta:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--paper);
+  background-image: linear-gradient(var(--line-strong), var(--line-strong));
+  background-size: 100% 1px;
+  background-position: 0 calc(100% - 6px);
+  background-repeat: no-repeat;
+  transition:
+    color 0.25s,
+    background-size 0.4s var(--ease-out);
+}
+
+.text-button:hover:not(:disabled) {
+  color: var(--volt);
+  background-image: linear-gradient(var(--volt), var(--volt));
+}
+
+.text-button[aria-pressed='true'] {
+  color: var(--volt);
+}
+
+.skip-link {
+  position: fixed;
+  left: 1.25rem;
+  top: -5rem;
+  z-index: 100;
+  padding: 0.9rem 1.1rem;
+  background: var(--volt);
+  color: #000;
+  font-size: var(--size-small);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1.25rem;
+}
+
+/* 5. Navigation ------------------------------------------------------------ */
+.navigation {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: var(--nav-height);
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(rgb(5 5 5 / 0.92), rgb(5 5 5 / 0));
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: var(--target);
+  justify-content: center;
+  font-family: var(--display);
+  font-size: 1.85rem;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+}
+
+.wordmark > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.3rem;
+  font-family: var(--text);
+  font-size: var(--size-label);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.22em;
+}
+
+.wordmark-arrow {
+  color: var(--volt);
+  font-size: 0.75rem;
+}
+
+.navigation nav {
+  display: flex;
+  gap: 2.25rem;
+}
+
+.navigation nav button {
+  position: relative;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--paper-2);
+  transition: color 0.25s;
+}
+
+.navigation nav button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: var(--volt);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.navigation nav button:hover,
+.navigation nav button[aria-current='step'] {
+  color: var(--paper);
+}
+
+.navigation nav button:hover::after,
+.navigation nav button[aria-current='step']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.menu-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  padding: calc(var(--nav-height) + 1.5rem) var(--gutter) 2rem;
+  background: var(--ink-overlay);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.5s var(--ease-out),
+    visibility 0s 0.5s;
+}
+
+.menu-panel.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+
+.menu-panel button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: clamp(2.75rem, 13vw, 3.75rem);
+  line-height: 1;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.menu-panel button span {
+  font-family: var(--text);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  color: var(--volt);
+}
+
+/* 6. Stage ----------------------------------------------------------------- */
+.story {
+  position: relative;
+}
+
+.stage {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+  overflow: clip; /* clip, not hidden: focus inside a departing scene cannot scroll the pin */
+  background: var(--ink);
+  isolation: isolate;
+}
+
+.studio-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse at 66% 52%, #30332a8c 0, #1113104d 32%, transparent 68%);
+}
+
+/* A lens falloff instead of film grain: the studio, not a filter. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 58% 48%, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+}
+
+.stage-frame {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: var(--nav-height);
+  bottom: 96px;
+  z-index: 1;
+  border-block: 1px solid rgb(242 240 233 / 0.08);
+  pointer-events: none;
+}
+
+.orbital {
+  position: absolute;
+  left: 35%;
+  top: 16%;
+  width: 61vw;
+  height: 61vw;
+  max-width: 80vh;
+  max-height: 80vh;
+  border: 1px solid rgb(242 240 233 / 0.05);
+  border-radius: 50%;
+  transform: rotate(-25deg) scaleY(0.65);
+  pointer-events: none;
+}
+
+.orbital::before,
+.orbital::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgb(242 240 233 / 0.025);
+  border-radius: 50%;
+}
+
+.orbital::after {
+  inset: 26%;
+}
+
+.topline {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: calc(var(--nav-height) + 1.1rem);
+  z-index: 7;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.topline i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 0.6rem 1px 0;
+  border-radius: 50%;
+  background: var(--volt);
+  box-shadow: 0 0 0 4px rgb(192 255 57 / 0.12);
+}
+
+.canvas-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.canvas-shell:active {
+  cursor: grabbing;
+}
+
+.canvas-shell:focus-visible {
+  outline-offset: -8px;
+}
+
+.canvas-shell.touch-inspect {
+  touch-action: none;
+}
+
+.canvas-shell canvas {
+  touch-action: inherit !important;
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.stage.is-ready .stage-canvas {
+  opacity: 1;
+}
+
+/* A quiet label that rides with the pointer over the shoe (mouse only). */
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cursor-label span {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border: 1px solid rgb(192 255 57 / 0.5);
+  border-radius: 50%;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--volt);
+  transition:
+    transform 0.5s var(--ease-out),
+    background-color 0.3s;
+}
+
+.cursor-label.is-dragging span {
+  transform: scale(0.82);
+  background: rgb(192 255 57 / 0.1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .canvas-shell:hover .cursor-label {
+    opacity: 1;
+  }
+}
+
+/* 7. Display type ---------------------------------------------------------- */
+.stage h1,
+.stage h2,
+.footer h2,
+.study-notes h2,
+.not-found h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+}
+
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.07em;
+  margin-bottom: -0.07em;
+}
+
+.kinetic {
+  display: block;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.letter {
+  display: inline-block;
+  transform-origin: center bottom;
+}
+
+/* 8. Scenes ---------------------------------------------------------------- */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.scene-0 {
+  visibility: visible;
+}
+
+.scene button,
+.scene input,
+.scene label {
+  pointer-events: auto;
+}
+
+.scene .lead {
+  margin-top: 1.5rem;
+  max-width: 34ch;
+}
+
+/* Small copy can cross the shoe: a soft shadow keeps it legible on the white sole. */
+.scene-detail,
+.chapter-indicator {
+  text-shadow: 0 1px 14px rgb(5 5 5 / 0.85);
+}
+
+.scene .primary-cta,
+.scene-detail .primary-cta {
+  text-shadow: none;
+}
+
+/* 0 · The Arrival */
+.arrival-copy {
+  position: absolute;
+  left: var(--gutter);
+  top: 25%;
+  width: 80%;
+}
+
+.arrival-copy h1 {
+  font-size: clamp(100px, 12.5vw, 205px);
+}
+
+.arrival-copy h1 .mask:last-child {
+  font-size: 0.8em;
+}
+
+.arrival-coordinate,
+.motion-note,
+.engineering-foot {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 19%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: right;
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--paper-2);
+}
+
+.scroll-cue {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 12%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.scroll-cue .icon {
+  color: var(--volt);
+  font-size: 1rem;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.12), var(--paper));
+  transform-origin: top;
+  animation: scroll-pulse 2.2s var(--ease-in-out) infinite;
+}
+
+@keyframes scroll-pulse {
+  50% {
+    transform: scaleY(0.6);
+    opacity: 0.5;
+  }
+}
+
+/* 1 · Motion Has a Form */
+.hero-copy {
+  position: absolute;
+  left: var(--gutter);
+  top: 24%;
+  width: 50%;
+}
+
+.hero-copy h2 {
+  font-size: clamp(90px, 11.5vw, 190px);
+}
+
+.product-tag {
+  position: absolute;
+  right: var(--gutter);
+  top: 23%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: right;
+  font-size: var(--size-small);
+  color: var(--paper-2);
+}
+
+.product-tag strong {
+  font-family: var(--display);
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--paper);
+}
+
+.product-tag .label:last-child {
+  margin-top: 0.6rem;
+}
+
+.scene-1 .scroll-cue {
+  left: auto;
+  right: var(--gutter);
+}
+
+/* 2 · Break the Frame */
+.motion-copy {
+  position: absolute;
+  left: var(--gutter);
+  top: 23%;
+  width: 70%;
+}
+
+.motion-copy h2 {
+  font-size: clamp(80px, 13vw, 210px);
+}
+
+.giant-index {
+  position: absolute;
+  right: 3%;
+  bottom: 15%;
+  z-index: -1;
+  font-family: var(--display);
+  font-size: 30vw;
+  line-height: 0.8;
+  color: rgb(242 240 233 / 0.025);
+}
+
+.motion-note > span:first-child {
+  color: var(--paper);
+}
+
+/* 3 · Under the Surface */
+.engineering-title {
+  position: absolute;
+  left: var(--gutter);
+  top: 23%;
+  width: 70%;
+}
+
+.engineering-title h2 {
+  font-size: clamp(60px, 8.5vw, 150px);
+}
+
+.annotation {
+  position: absolute;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.annotation strong {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.annotation p {
+  font-size: var(--size-small);
+  line-height: 1.6;
+  color: var(--paper-2);
+}
+
+.label-upper {
+  right: 6%;
+  top: 37%;
+}
+
+.label-sole {
+  left: 10%;
+  bottom: 19%;
+}
+
+.leader {
+  position: absolute;
+  left: -130px;
+  top: 8px;
+  width: 110px;
+  border-top: 1px solid rgb(192 255 57 / 0.45);
+  transform: rotate(-25deg);
+  transform-origin: right;
+}
+
+.leader::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--volt);
+  border-radius: 50%;
+}
+
+.label-sole .leader {
+  left: auto;
+  right: -125px;
+  transform: rotate(-30deg);
+  transform-origin: left;
+}
+
+.label-sole .leader::after {
+  left: auto;
+  right: 0;
+}
+
+.engineering-foot {
+  bottom: 15%;
+}
+
+.engineering-foot > span:first-child {
+  color: var(--paper);
+}
+
+.engineering-foot .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+/* 4 · Anatomy of Motion */
+.detail-title {
+  position: absolute;
+  left: var(--gutter);
+  top: 23%;
+  width: 40%;
+}
+
+.detail-title h2 {
+  font-size: clamp(90px, 11vw, 185px);
+}
+
+.detail-reticle {
+  position: absolute;
+  right: 12%;
+  top: 30%;
+  width: 220px;
+  height: 250px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgb(242 240 233 / 0.1);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail-reticle::before,
+.detail-reticle::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 14px;
+  height: 14px;
+  border-top: 1px solid var(--volt);
+  border-left: 1px solid var(--volt);
+}
+
+.detail-reticle::after {
+  inset: auto -1px -1px auto;
+  transform: rotate(180deg);
+}
+
+.detail-reticle i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-top: 1px solid rgb(242 240 233 / 0.35);
+  border-left: 1px solid rgb(242 240 233 / 0.35);
+  transform: rotate(45deg);
+}
+
+/* Sits over the shoe in this chapter, so it carries its own surface. */
+.wireframe-button {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 19%;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line-strong);
+  background: rgb(5 5 5 / 0.78);
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+
+.wireframe-button:hover:not(:disabled),
+.wireframe-button[aria-pressed='true'] {
+  border-color: var(--volt);
+}
+
+.wireframe-button .icon {
+  color: var(--volt);
+  font-size: 0.875rem;
+}
+
+/* 5 · Choose Your Energy */
+.color-title {
+  position: absolute;
+  left: var(--gutter);
+  top: 23%;
+  width: 80%;
+}
+
+.color-title h2 {
+  font-size: clamp(72px, 9.5vw, 175px);
+}
+
+.color-panel {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 16%;
+  width: 320px;
+}
+
+.swatches {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0.9rem 0 1rem;
+}
+
+.swatches button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 56px;
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--paper-2);
+  transition: color 0.25s;
+}
+
+.swatches .swatch-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 1px rgb(242 240 233 / 0.2);
+  transition:
+    box-shadow 0.3s,
+    transform 0.45s var(--ease-out);
+}
+
+.swatches button:hover:not(:disabled) .swatch-dot {
+  transform: scale(1.08);
+}
+
+.swatches button[aria-pressed='true'] {
+  color: var(--paper);
+}
+
+.swatches button[aria-pressed='true'] .swatch-dot {
+  box-shadow: 0 0 0 1.5px var(--volt);
+}
+
+.variant-note {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--size-small);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.variant-note strong {
+  margin-right: 0.4em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--paper);
+}
+
+/* 6 · Product Inspector */
+.inspector-title {
+  position: absolute;
+  left: var(--gutter);
+  top: 23%;
+  width: 80%;
+}
+
+.inspector-title h2 {
+  font-size: clamp(65px, 7vw, 130px);
+}
+
+.inspector-panel {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 15%;
+  width: 300px;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.inspector-panel .primary-cta {
+  width: 100%;
+}
+
+.inspector-panel .primary-cta[aria-pressed='true'] {
+  background: var(--paper);
+}
+
+.zoom-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding-top: 0.75rem;
+}
+
+.zoom-control output {
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+}
+
+.zoom-control input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: var(--target);
+  margin: 0;
+  cursor: ew-resize;
+}
+
+.view-presets,
+.inspector-colors {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.view-presets button,
+.inspector-colors button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+  transition: color 0.25s;
+}
+
+.view-presets button:hover:not(:disabled),
+.inspector-colors button:hover:not(:disabled),
+.inspector-colors button[aria-pressed='true'] {
+  color: var(--volt);
+}
+
+.inspector-colors .swatch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px rgb(242 240 233 / 0.3);
+}
+
+.signature-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.signature-button .icon {
+  font-size: 1rem;
+  color: var(--volt);
+  transition: transform 0.6s var(--ease-out);
+}
+
+.signature-button[aria-pressed='true'] .icon {
+  transform: rotate(45deg);
+}
+
+/* 7 · The Final Drop */
+.final-title {
+  position: absolute;
+  left: var(--gutter);
+  top: 24%;
+  width: 95%;
+}
+
+.final-title h2 {
+  font-size: clamp(65px, 10.8vw, 185px);
+}
+
+.final-title .primary-cta {
+  margin-top: 1.75rem;
+}
+
+/* 9. Rail & stage controls ---------------------------------------------- */
+.chapter-rail {
+  position: absolute;
+  right: calc(var(--gutter) * 0.32);
+  top: 50%;
+  z-index: 8;
+  transform: translateY(-50%);
+}
+
+.chapter-rail button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 40px;
+  height: 26px;
+}
+
+.rail-tick {
+  display: block;
+  width: 14px;
+  height: 1px;
+  background: rgb(242 240 233 / 0.35);
+  transition:
+    width 0.5s var(--ease-out),
+    background-color 0.3s;
+}
+
+.rail-title {
+  position: absolute;
+  right: 48px;
+  white-space: nowrap;
+  padding: 0.3rem 0.6rem;
+  background: rgb(5 5 5 / 0.85);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--ease-out);
+  pointer-events: none;
+}
+
+.chapter-rail button:hover .rail-tick,
+.chapter-rail button:focus-visible .rail-tick {
+  width: 24px;
+  background: var(--paper);
+}
+
+.chapter-rail button[aria-current='step'] .rail-tick {
+  width: 34px;
+  background: var(--volt);
+}
+
+.chapter-rail button:hover .rail-title,
+.chapter-rail button:focus-visible .rail-title {
+  opacity: 1;
+  transform: none;
+}
+
+.stage-bottom {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 28px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.chapter-indicator {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--paper-2);
+}
+
+.chapter-number {
+  font-family: var(--display);
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--volt);
+}
+
+.chapter-divider {
+  height: 26px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.interaction-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.explore-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line-strong);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  transition:
+    border-color 0.25s,
+    background-color 0.25s;
+}
+
+.explore-button .icon {
+  color: var(--volt);
+  font-size: 1rem;
+}
+
+.explore-button:hover:not(:disabled),
+.explore-button[aria-pressed='true'] {
+  border-color: var(--volt);
+}
+
+.explore-button[aria-pressed='true'] {
+  background: rgb(192 255 57 / 0.08);
+}
+
+.rotate-controls {
+  display: flex;
+  gap: 1px;
+}
+
+.rotate-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  font-size: 1rem;
+  transition: border-color 0.25s;
+}
+
+.rotate-controls button:hover {
+  border-color: var(--volt);
+}
+
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  height: 2px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--volt);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.inspect-hint {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 96px;
+  z-index: 8;
+  padding: 0.6rem 0.8rem;
+  background: rgb(5 5 5 / 0.8);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--volt);
+}
+
+/* 10. Loader --------------------------------------------------------------- */
+.loader {
+  position: absolute;
+  left: 63%;
+  top: 50%;
+  z-index: 6;
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.9s var(--ease-out),
+    visibility 0s 0.9s;
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, calc(-50% - 16px));
+}
+
+.loader-count {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.2em;
+  font-family: var(--display);
+  font-size: clamp(4.5rem, 7vw, 6.5rem);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 1px var(--outline);
+  color: transparent;
+}
+
+.loader-count small {
+  font-family: var(--text);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  -webkit-text-stroke: 0;
+  color: var(--volt);
+}
+
+.loader-bar {
+  display: block;
+  width: 200px;
+  height: 1px;
+  background: var(--line);
+}
+
+.loader-bar span {
+  display: block;
+  height: 100%;
+  background: var(--volt);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.loader-title {
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--paper-2);
+}
+
+.loader.is-failed {
+  width: min(340px, calc(100vw - 2 * var(--gutter)));
+  padding: 1.75rem;
+  background: rgb(12 13 11 / 0.92);
+  border: 1px solid var(--line);
+}
+
+.loader.is-failed .loader-title {
+  color: var(--paper);
+}
+
+.loader.is-failed p {
+  font-size: var(--size-small);
+  color: var(--paper-2);
+}
+
+.loader-actions {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.loader-actions > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--volt);
+}
+
+/* 11. Study notes -------------------------------------------------------- */
+.study-notes {
+  position: relative;
+  z-index: 11;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.5rem;
+  row-gap: 6rem;
+  padding: 9rem var(--gutter) 8rem;
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+}
+
+.study-notes:focus {
+  outline: none;
+}
+
+.notes-chapters {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.notes-intro {
+  grid-column: 1 / span 5;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--nav-height) + 1rem);
+}
+
+.study-notes h2 {
+  text-transform: uppercase;
+}
+
+.notes-intro h2 {
+  font-size: clamp(3.5rem, 6.5vw, 6rem);
+  line-height: 0.86;
+}
+
+.notes-intro p {
+  max-width: 36ch;
+  margin-top: 1.75rem;
+  font-size: var(--size-lead);
+  color: var(--paper-2);
+}
+
+.chapter-list {
+  grid-column: 7 / -1;
+  counter-reset: chapter;
+}
+
+.chapter-list li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.chapter-list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.chapter-list-number {
+  font-family: var(--display);
+  font-size: 2.5rem;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 1px var(--outline);
+  color: transparent;
+  transition:
+    color 0.3s,
+    -webkit-text-stroke-color 0.3s;
+}
+
+.chapter-list li:hover .chapter-list-number {
+  color: var(--volt);
+  -webkit-text-stroke-color: var(--volt);
+}
+
+.chapter-list h3 {
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.chapter-list p {
+  max-width: 52ch;
+  margin-top: 0.6rem;
+  color: var(--paper-2);
+}
+
+.chapter-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--target);
+  margin-top: -0.6rem;
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--paper-2);
+  transition: color 0.25s;
+}
+
+.chapter-list button:hover {
+  color: var(--volt);
+}
+
+.spec-sheet {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 1.5rem;
+}
+
+.spec-title {
+  grid-column: 1 / span 5;
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.spec-sheet dl {
+  grid-column: 7 / -1;
+}
+
+.spec-sheet dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2.4fr;
+  gap: 1.25rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.spec-sheet dl > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.spec-sheet dt {
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  line-height: 2;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spec-sheet dd {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.spec-sheet .text-button {
+  grid-column: 7 / -1;
+  justify-self: start;
+}
+
+/* 12. Footer --------------------------------------------------------------- */
+.footer {
+  position: relative;
+  z-index: 11;
+  padding: 7rem var(--gutter) 2.25rem;
+  background: var(--ink-raised);
+}
+
+.footer-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  margin-bottom: 1.75rem;
+  font-size: clamp(65px, 13vw, 210px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.footer-heading h2 .icon {
+  font-size: 0.6em;
+  stroke-width: 1.5;
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 5.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.developer-credit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 260px;
+  font-size: var(--size-small);
+  line-height: 1.6;
+  color: var(--paper-2);
+}
+
+.developer-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--volt);
+  text-decoration: underline;
+  text-decoration-color: rgb(192 255 57 / 0.35);
+  transition: text-decoration-color 0.25s;
+}
+
+.developer-credit a:hover {
+  text-decoration-color: var(--volt);
+}
+
+.footer-disclaimer {
+  font-size: var(--size-small);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.footer-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+/* 13. Dialog & 404 -------------------------------------------------------- */
+.credits-dialog {
+  width: min(640px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--ink-overlay);
+  color: var(--paper);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+}
+
+.credits-dialog[open] {
+  animation: dialog-in 0.5s var(--ease-out);
+}
+
+.credits-dialog::backdrop {
+  background: rgb(0 0 0 / 0.72);
+  backdrop-filter: blur(6px);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.credits-body {
+  padding: 2.75rem;
+}
+
+.credits-dialog h2 {
+  margin: 0.5rem 0 1.5rem;
+  font-family: var(--display);
+  font-size: 3.5rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.credits-dialog p {
+  margin: 1.1rem 0;
+  font-size: var(--size-small);
+  line-height: 1.75;
+  color: var(--paper-2);
+}
+
+.credits-dialog strong {
+  font-weight: 500;
+  color: var(--paper);
+}
+
+.close-dialog {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--target);
+  margin: -0.75rem -0.25rem 0 0;
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--volt);
+}
+
+.credit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 1.75rem 0;
+}
+
+.credit-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--target);
+  font-size: var(--size-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+}
+
+.credit-links a:hover {
+  text-decoration-color: var(--volt);
+}
+
+.not-found {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: var(--nav-height) var(--gutter);
+  background: radial-gradient(ellipse at 70% 50%, #30332a66 0, transparent 60%), var(--ink);
+}
+
+.not-found h1 {
+  font-size: clamp(5rem, 15vw, 12rem);
+}
+
+/* 14. Responsive ------------------------------------------------------------ */
+@media (min-width: 1800px) {
+  .hero-copy {
+    top: 23%;
+  }
+  .color-panel {
+    bottom: 19%;
+  }
+}
+
+/* Short laptop screens: keep controls clear of the display type. */
+@media (min-width: 700px) and (max-height: 880px) {
+  .color-title .lead,
+  .inspector-title .lead {
+    display: none;
+  }
+  .inspector-title h2 {
+    font-size: clamp(56px, 6vw, 104px);
+  }
+  .inspector-panel {
+    bottom: 13%;
+  }
+  .color-panel {
+    bottom: 14%;
+  }
+}
+
+@media (max-width: 1000px) {
+  .navigation nav {
+    gap: 1.5rem;
+  }
+  .hero-copy h2 {
+    font-size: 14.5vw;
+  }
+  .hero-copy {
+    top: 27%;
+  }
+  .motion-copy h2 {
+    font-size: 14vw;
+  }
+  .label-upper {
+    right: var(--gutter);
+    top: 48%;
+  }
+  .leader {
+    width: 60px;
+    left: -75px;
+  }
+  .label-sole .leader {
+    right: -75px;
+  }
+  .detail-reticle {
+    right: 6%;
+    width: 170px;
+  }
+  .engineering-title h2 {
+    font-size: 9vw;
+  }
+  .color-title h2 {
+    font-size: 10vw;
+  }
+  .stage-bottom {
+    align-items: flex-end;
+  }
+  .interaction-controls {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+  .chapter-list {
+    grid-column: 6 / -1;
+  }
+  .notes-intro {
+    grid-column: 1 / span 5;
+  }
+}
+
+@media (max-width: 699px) {
+  :root {
+    --nav-height: 76px;
+    --gutter: 1.25rem;
+  }
+
+  .navigation nav,
+  .topline > span:last-child,
+  .chapter-rail,
+  .engineering-foot,
+  .detail-reticle {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .wordmark {
+    font-size: 1.6rem;
+  }
+
+  .stage {
+    min-height: 600px;
+  }
+
+  .stage-frame {
+    bottom: 92px;
+  }
+
+  .orbital {
+    left: 0;
+    top: 32%;
+    width: 100vw;
+    height: 100vw;
+  }
+
+  .scene .lead {
+    margin-top: 0.9rem;
+    font-size: var(--size-small);
+  }
+
+  /* Display lines stack tightly in portrait; the shoe sits in the lower half. */
+  .arrival-copy,
+  .hero-copy,
+  .motion-copy,
+  .engineering-title,
+  .detail-title,
+  .color-title,
+  .inspector-title,
+  .final-title {
+    left: var(--gutter);
+    top: calc(var(--nav-height) + 3.25rem);
+    width: calc(100% - 2 * var(--gutter));
+  }
+
+  .arrival-copy h1 {
+    font-size: 25vw;
+  }
+
+  .arrival-copy h1 .mask:last-child {
+    font-size: 0.72em;
+  }
+
+  .hero-copy h2 {
+    font-size: 21vw;
+    line-height: 0.8;
+  }
+
+  .hero-copy h2 .mask:nth-child(2),
+  .hero-copy h2 .mask:nth-child(3) {
+    display: inline-block;
+    margin-right: 0.16em;
+  }
+
+  .hero-copy h2 .mask:nth-child(3) {
+    margin-right: 0;
+  }
+
+  .motion-copy h2 {
+    font-size: 23vw;
+  }
+
+  .engineering-title h2 {
+    font-size: 15.5vw;
+  }
+
+  .detail-title h2 {
+    font-size: 22vw;
+  }
+
+  .detail-title h2 .mask {
+    display: inline-block;
+    margin-right: 0.15em;
+  }
+
+  .color-title h2 {
+    font-size: 16.5vw;
+  }
+
+  .inspector-title h2 {
+    font-size: 17vw;
+  }
+
+  .final-title h2 {
+    font-size: 21vw;
+  }
+
+  .final-title h2 .mask:last-child {
+    font-size: 0.8em;
+  }
+
+  .color-title .lead,
+  .inspector-title .lead,
+  .engineering-title + .annotation p {
+    display: none;
+  }
+
+  .giant-index {
+    font-size: 65vw;
+    bottom: 24%;
+  }
+
+  /* Bottom-anchored details share one baseline above the stage controls. */
+  .motion-note,
+  .product-tag {
+    top: auto;
+    right: var(--gutter);
+    bottom: 118px;
+    gap: 0.3rem;
+  }
+
+  /* The credit sits above the scroll cue so neither crowds the other. */
+  .arrival-coordinate {
+    left: var(--gutter);
+    right: auto;
+    bottom: 176px;
+    gap: 0.2rem;
+    text-align: left;
+    color: var(--muted);
+  }
+
+  .product-tag strong {
+    font-size: 1.6rem;
+  }
+
+  .product-tag > span:nth-child(3),
+  .product-tag .label:last-child {
+    display: none;
+  }
+
+  .scroll-cue,
+  .scene-1 .scroll-cue {
+    left: var(--gutter);
+    right: auto;
+    bottom: 112px;
+    max-width: 9.5rem;
+    gap: 0.6rem;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .scroll-line {
+    height: 28px;
+  }
+
+  .annotation {
+    max-width: 44vw;
+    gap: 0.25rem;
+  }
+
+  .annotation strong {
+    font-size: 1rem;
+  }
+
+  .annotation p {
+    display: none;
+  }
+
+  /* Between the headline and the heel, clear of the shoe. */
+  .label-upper {
+    right: var(--gutter);
+    top: calc(var(--nav-height) + 11rem);
+    bottom: auto;
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .label-sole {
+    left: var(--gutter);
+    bottom: 118px;
+  }
+
+  .leader {
+    width: 34px;
+    left: -40px;
+  }
+
+  .label-sole .leader {
+    right: -40px;
+  }
+
+  .wireframe-button {
+    right: var(--gutter);
+    bottom: 112px;
+  }
+
+  .color-panel {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 104px;
+    width: auto;
+  }
+
+  .swatches {
+    margin: 0.5rem 0 0.6rem;
+  }
+
+  .swatches .swatch-dot {
+    width: 34px;
+    height: 34px;
+  }
+
+  .variant-note {
+    padding-top: 0.6rem;
+    font-size: var(--size-label);
+    letter-spacing: 0.02em;
+  }
+
+  /* A bottom sheet: the controls get their own ground under the shoe. */
+  .inspector-panel {
+    left: 0;
+    right: 0;
+    bottom: 84px;
+    width: auto;
+    padding: 2.5rem var(--gutter) 0.5rem;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.25rem;
+    row-gap: 0;
+    background: linear-gradient(to top, rgb(5 5 5 / 0.95) 72%, rgb(5 5 5 / 0));
+  }
+
+  .inspector-panel .primary-cta {
+    gap: 0.75rem;
+    padding: 0 0.9rem;
+    align-self: center;
+  }
+
+  .zoom-control {
+    padding-top: 0;
+  }
+
+  .view-presets,
+  .inspector-colors,
+  .signature-button {
+    grid-column: 1 / -1;
+  }
+
+  .stage-bottom {
+    bottom: 20px;
+  }
+
+  .chapter-indicator {
+    gap: 0.7rem;
+  }
+
+  .chapter-number {
+    font-size: 1.9rem;
+  }
+
+  .chapter-name {
+    max-width: 7.5rem;
+    line-height: 1.3;
+  }
+
+  .explore-button {
+    padding: 0 0.85rem;
+    gap: 0.6rem;
+  }
+
+  .rotate-controls button {
+    width: 40px;
+  }
+
+  .inspect-hint {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: auto;
+    top: calc(var(--nav-height) + 0.5rem);
+    text-align: center;
+  }
+
+  .stage.is-inspecting .rotate-controls ~ .explore-button {
+    min-height: 40px;
+  }
+
+  .loader {
+    left: 50%;
+    top: 64%;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .loader-actions {
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+
+  .study-notes {
+    display: block;
+    padding: 5.5rem var(--gutter) 5rem;
+  }
+
+  .notes-chapters {
+    display: block;
+  }
+
+  .notes-intro {
+    position: static;
+    margin-bottom: 3rem;
+  }
+
+  .notes-intro h2 {
+    font-size: 15vw;
+  }
+
+  .chapter-list li {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    padding: 1.4rem 0;
+  }
+
+  .chapter-list-number {
+    font-size: 2rem;
+  }
+
+  .chapter-list h3 {
+    font-size: 1.5rem;
+  }
+
+  .chapter-list button {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0.25rem;
+  }
+
+  .spec-sheet {
+    display: block;
+    margin-top: 4.5rem;
+  }
+
+  .spec-title {
+    margin-bottom: 1.5rem;
+    font-size: 11vw;
+  }
+
+  .spec-sheet dl > div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .spec-sheet .text-button {
+    margin-top: 1.5rem;
+  }
+
+  .footer {
+    padding: 5rem var(--gutter) 2rem;
+  }
+
+  .footer-heading h2 {
+    font-size: 19vw;
+    line-height: 1;
+  }
+
+  .footer-bottom {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin-top: 3.5rem;
+    row-gap: 1.75rem;
+  }
+
+  .developer-credit {
+    order: 4;
+    width: 100%;
+    max-width: none;
+  }
+
+  .footer-disclaimer {
+    order: 3;
+    width: 100%;
+  }
+
+  .credits-body {
+    padding: 1.75rem;
+  }
+
+  .credits-dialog h2 {
+    font-size: 2.5rem;
+  }
+}
+
+/* Very short portrait screens (small phones, landscape keyboards). */
+@media (max-width: 699px) and (max-height: 700px) {
+  .scene .lead,
+  .label-upper {
+    display: none;
+  }
+}
+
+/* 15. Reduced motion ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.motion-reduced *,
+.motion-reduced *::before,
+.motion-reduced *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+.motion-reduced .kinetic {
+  will-change: auto;
+}

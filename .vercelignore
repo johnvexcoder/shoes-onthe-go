@@ -1,0 +1,22 @@
+# Deployments are made from this machine with the Vercel CLI; upload only what the build needs.
+.git
+.next
+node_modules
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+
+# Local assistant and editor files never leave this machine.
+*.md
+!README.md
+docs
+.claude
+.agents
+.impeccable
+.cursor
+.windsurf
+.codex
+.gemini
+.continue
+.aider*
